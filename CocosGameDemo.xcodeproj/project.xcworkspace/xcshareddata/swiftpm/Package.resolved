@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/eathwinster-jk/cocos-game-ios-sdk",
       "state" : {
-        "revision" : "9386082f6afa00127a9c0b4eb6f0f64bff790707",
-        "version" : "0.8.2"
+        "revision" : "1efb5b0fd7fed095a76a7e78069c6045078edd13",
+        "version" : "0.8.3"
       }
     }
   ],

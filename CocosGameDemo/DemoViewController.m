@@ -18,6 +18,8 @@
 @end
 
 static const CGFloat DemoMiniBarMargin = 6;
+/// 牛牛在游戏大厅的游戏编码。
+static NSString *const DemoNiuNiuGameCode = @"bull_banker";
 
 @implementation DemoViewController
 
@@ -304,12 +306,12 @@ static const CGFloat DemoMiniBarMargin = 6;
 }
 
 /**
- * 通过 SDK 打开牛牛。
+ * 通过 SDK 打开牛牛；带上大厅游戏编码，SDK 据此从游戏大厅选出热更新清单地址。
  */
 - (void)openNiuNiu {
     [self.view layoutIfNeeded];
     [[CocosGameSDK shared] openGame:@"niuniu"
-                      sessionConfig:self.sessionConfig
+                      sessionConfig:[self.sessionConfig configWithGameCode:DemoNiuNiuGameCode]
                         inContainer:self.gameContainer
                  fromViewController:self];
 }

@@ -1,6 +1,6 @@
 # Cocos Game iOS Demo
 
-iOS 宿主接入 `CocosGameSDK` 的示例工程，演示登录、创建会话、在宿主页面容器中打开牛牛、全屏切换、迷你条、竖屏 SDK 热更新自绘弹窗（下注、记录与规则、离座确认）、竖屏提示、游客观战。工程只包含宿主示例代码，SDK 通过 Swift Package Manager 远程依赖 [cocos-game-ios-sdk](https://github.com/eathwinster-jk/cocos-game-ios-sdk) 0.8.2（产品 `CocosGameSDK` 与 `CocosGameHotUpdate`）。
+iOS 宿主接入 `CocosGameSDK` 的示例工程，演示登录、创建会话、在宿主页面容器中打开牛牛、全屏切换、迷你条、竖屏 SDK 热更新自绘弹窗（下注、记录与规则、离座确认）、竖屏提示、游客观战。工程只包含宿主示例代码，SDK 通过 Swift Package Manager 远程依赖 [cocos-game-ios-sdk](https://github.com/eathwinster-jk/cocos-game-ios-sdk) 0.8.3（产品 `CocosGameSDK` 与 `CocosGameHotUpdate`）。
 
 0.7.0 起 SDK 不再内置游戏，必须接入游戏模块热更新：应用启动时调用 `[CocosGameHotUpdate installWithCatalogURL:catalogPublicKey:]`，清单地址为 `https://cocos-game-modules.pages.dev/ios/catalog.json`，清单签名公钥为 `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErTdV8F92qHswr8ysK3qdPAlCSlOGceiYNZu02CJbHkGYFCbrUg/+TNJDPQNt+nSyS6oM9KIkh7o3+t2DcsyQuA==`（校验清单未被篡改，不通过时回调错误码 7 且不安装）；建议启动后调用 `preloadGameId:` 预下载，用户进入游戏时无需等待；首次打开游戏时下载模块（约 2 MB），新版本在后台下载、下次打开生效。本 Demo 见 `AppDelegate.m` 与 `DemoConfig.h`。
 
@@ -44,6 +44,7 @@ xcodebuild -project CocosGameDemo.xcodeproj -scheme CocosGameDemo \
 - 迷你条：点击「缩小为迷你条」先把容器约束切换为 362:50 横条，再调用 `setMiniMode:YES backgroundColorHex:`；玩家点击迷你条展开按钮时在 `gameSDKDidRequestExpand` 中恢复约束并调用 `setMiniMode:NO`。
 - 返回与收起（SDK 0.6.0）：牌桌点击返回时回调 `gameSDKDidClickBack:`，`CocosGameBackInfo` 带 `isPlaying`、`isInGame`、`canLeave` 等牌局参数，Demo 据此弹框：调用 `exitGame` 离座后关闭，调用 `close` 保留座位关闭，本局未结束（`isInGame`）时只能保留座位离开；关闭完成后返回上一页。「显示/隐藏返回按钮」演示 `setBackButtonVisible:`；Demo 打开了竖屏收起按钮（`setCollapseButtonVisible:YES`），点击后在 `gameSDKDidRequestCollapse` 中切换为迷你条。
 - 竖屏下注、记录与规则（SDK 0.7.4）：竖屏统一由 SDK 展示游戏随热更新下发的自绘弹窗（底部下注抽屉、记录与规则面板），样式与游戏一致、随热更新调整，宿主无需任何代码；全屏时由游戏内弹窗展示。下注、记录相关代理方法与 `submitBet` / `queryRecords` / `setBetPanelContainer` 等已废弃，不再回调。
+- 热更新清单地址（SDK 0.8.3）：打开游戏时传入 `[sessionConfig configWithGameCode:@"bull_banker"]`，SDK 先请求游戏大厅 `POST {apiBaseURL}/api/lobby/game/categories`，取该游戏的 `cocosIosCatalogUrl` 作为本次热更新清单地址，后台切换热更新环境或渠道无需宿主发版；请求 3 秒超时，失败、未返回地址或游客身份时沿用上次成功拿到的地址，再没有则使用 `installWithCatalogURL:` 的默认地址；有更新任务进行中时不切换。见 `DemoViewController.openNiuNiu`。
 - 通用热更新弹窗（SDK 0.8.0）：游戏可以打开任意热更新自绘弹窗并与之通信，之后新增弹窗种类、调整交互或提示只需游戏热更新，宿主无需改动。
 - 离座确认（SDK 0.7.3）：竖屏由 SDK 展示热更新自绘弹窗，全屏与迷你条由游戏内确认，确认后只离座转观战；`gameSDKDidRequestExitWithCompletion:` 已废弃、不再回调，迷你条离座图标也不再回调宿主。
 - 钱包余额：在 `gameSDKDidReceiveEvent:payloadJSON:gameId:` 中处理 `wallet.balance_changed` 事件（`balanceCent` 单位分）。
